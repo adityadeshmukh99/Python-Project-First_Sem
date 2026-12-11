@@ -4,7 +4,7 @@ A menu-driven console-based **ATM Management System** built in Python 3. This pr
 
 ---
 
-##Student Details
+## Student Details
  - **Name** - Aditya Deshmukh
  - **Section** - K
  - **ERP** - RU-26-01618
