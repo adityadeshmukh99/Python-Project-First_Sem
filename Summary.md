@@ -1,31 +1,53 @@
-# Project Summary: ATM Management System (PS No. 99)
+# Project Report & Code Summary: ATM Management System (PS NO.99)
 
-## Overview
-* **Project Title:** ATM Management System
-* **Language:** Python 3
-* **Concepts Used:** Conditions, Loops, Functions, Exceptions, File Handling
-* **Default Data:** Default PIN is `1234` and the opening balance is `10000` (stored in `atm.txt`). Each test case starts with this default data.
+**Problem Statement No.:** 99\
+**Project Title:** ATM Management System\
+**Implementation File:** `two.py`
 
-## Problem Statement
-Create a menu-driven ATM simulation where a user logs in with a PIN and can check their balance, deposit funds, withdraw funds, and view a mini statement. Account data and transactions must be stored in a file.
+---
 
-## Bare Minimum Requirements
-1. Write the solution in Python 3 (one `.py` file) and run it from the console.
-2. Verify the PIN with a maximum of 3 attempts using a loop.
-3. Implement balance check, deposit, withdraw, and mini statement features using functions.
-4. Handle invalid inputs and file errors using `try-except` blocks.
-5. Save the balance and transactions to a file after every operation.
+## 1. Executive Summary
 
-## Test Cases
-* **Test Case 1 (Normal Input):** Login with PIN `1234`, select Deposit (Option 2), deposit `5000` -> Expected output: Login successful, Deposit successful with new balance `15000`.
-* **Test Case 2 (Boundary / Minimum Input):** Login with PIN `1234`, select Withdraw (Option 3), withdraw `10000` (equal to balance) -> Expected output: Withdrawal successful, New Balance: `0`.
-* **Test Case 3 (Invalid Input):** Enter incorrect PINs (`1111`, then `2222`, then `3333`) -> Expected output: Invalid PIN attempts left, followed by "Account locked. Exiting...".
-* **Test Case 4 (Different Valid Scenario):** Login with PIN `1234`, enter invalid withdrawal amount `abc`, then valid withdrawal `2000`, then view mini statement (Option 4) -> Expected output: Handles invalid amount error, completes valid withdrawal (New Balance: `8000`), and displays the mini statement.
+The **ATM Management System** is a command-line banking simulation written in Python 3. Designed to fulfill all specifications of PS No. 99, it demonstrates structured programming through modular functions, control flow (loops and conditionals), defensive error handling (`try-except`), and persistent flat-file storage (`atm.txt` and `transactions.csv`).
 
-## Instructions & Deliverables
-1. Define and understand the problem statement.
-2. Develop the solution using proper logic and programming concepts.
-3. Implement all features and pass the test cases.
-4. Test and debug the project for correct output.
-5. Prepare documentation/report and upload code and report to GitHub.
-6. Complete and submit the project within the deadline.
+---
+
+## 2. System Architecture & File Storage
+
+To ensure portability across different working directories, `two.py` resolves file paths dynamically relative to its own location via `os.path.dirname(os.path.abspath(__file__))`:
+
+* **`atm.txt` (Account State):** A plain-text file storing the user's 4-digit PIN on line 1 and the current account balance on line 2. If deleted or missing before a test run, `read_account_data()` automatically recreates it with the default values (`PIN: 1234`, `Balance: 10000.0`).
+* **`transactions.csv` (Transaction Ledger):** A structured CSV file containing headers `Type`, `Amount`, and `Balance`. Every successful deposit or withdrawal appends a new row to this file immediately.
+
+---
+
+## 3. Code Breakdown by Module & Function
+
+### Data Persistence Layer
+
+* **`read_account_data()`**: Opens `atm.txt` inside a `try-except FileNotFoundError` block. Parses the stored PIN and floating-point balance, falling back to defaults (`1234` and `10000.0`) if the file is missing or malformed.
+* **`write_account_data(pin, balance)`**: Writes the updated PIN and balance back to `atm.txt` immediately after any balance-altering transaction.
+* **`read_transactions()`**: Reads `transactions.csv` using `csv.DictReader` and formats each row into `"<Type> <Amount> | Balance: <Balance>"` for display in the mini statement.
+* **`append_transaction(tx_type, amount, balance)`**: Appends a single transaction entry to `transactions.csv`, initializing headers automatically if the file is new or empty.
+
+### Core Banking Operations
+
+* **`check_balance(balance)`**: Outputs the user's current available balance formatted as an integer (`Current Balance: <balance>`).
+* **`deposit(pin, balance)`**: Prompts for a deposit amount, validates numeric input (`ValueError`) and positive value (`amount > 0`), updates the balance in `atm.txt`, and logs `"Deposit"` to `transactions.csv`.
+* **`withdraw(pin, balance)`**: Prompts for a withdrawal amount, validates numeric input, ensures `amount > 0`, prevents overdrafts (`amount > balance`), updates `atm.txt`, and logs `"Withdraw"` to `transactions.csv`.
+* **`mini_statement(transactions)`**: Displays an enumerated list of all recorded transactions or prints `"No recent transactions."` if the ledger is empty.
+
+### Control Flow (`main()`)
+
+1. **Authentication Loop:** Grants up to `attempts = 3` tries to match `pin_input == stored_pin`. Decrements attempts on failure and terminates execution with `"Account locked. Exiting..."` upon reaching zero.
+2. **Interactive Menu Loop:** Runs an infinite `while True` loop presenting options `1` through `5`, reloading fresh account and transaction data from disk on every cycle, and handling non-integer menu entries cleanly.
+
+---
+
+## 4. Compliance Checklist
+
+* \[x\] Written in a single Python 3 file (`two.py`) runnable from the console.
+* \[x\] PIN verification enforced with a 3-attempt loop.
+* \[x\] Modularized using dedicated functions for all four banking features.
+* \[x\] Comprehensive `try-except` blocks handling invalid inputs and missing files.
+* \[x\] Immediate file synchronization after every deposit and withdrawal.
