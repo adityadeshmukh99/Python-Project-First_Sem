@@ -1,4 +1,4 @@
-# Project Report & Code Summary: ATM Management System (PS No.99)
+# Summary: ATM Management System (PS No.99)
 
 **Problem Statement No.:** 99\
 **Project Title:** ATM Management System\
